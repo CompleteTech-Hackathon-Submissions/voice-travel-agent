@@ -20,13 +20,13 @@ class FakePlatforms:
         if url == setup.RAILWAY_API:
             if payload["query"].startswith("query"):
                 return {"data": {"variables": {} if self.token is None else {"FLIGHT_API_TOKEN": self.token}}}
-            self.writes.append((url, payload))
+            self.writes.append((url, method))
             self.token = payload["variables"]["input"]["value"]
             return {"data": {"variableUpsert": True}}
         if method is None:
             item = self.credential if url.endswith("/credential") else self.tool
             return [item] if item else []
-        self.writes.append((url, payload))
+        self.writes.append((url, method))
         if "/credential" in url:
             self.credential = {**payload, "id": "credential-id"}
             return self.credential
@@ -34,26 +34,29 @@ class FakePlatforms:
         return self.tool
 
 
-def test_generated_secret_is_shared_without_being_returned():
+def test_provision_creates_then_reuses_the_shared_credential():
     fake = FakePlatforms()
-    result = setup.provision(config(), fake.request)
-    assert len(fake.token) >= 32
-    assert fake.credential["authenticationPlan"]["token"] == fake.token
-    assert fake.tool["credentialId"] == "credential-id"
-    assert result["flight_token"] == "created"
-    assert fake.token not in json.dumps(result)
-
-
-def test_rerun_reuses_token_and_resources():
-    fake = FakePlatforms()
-    setup.provision(config(), fake.request)
+    settings = config()
+    first = setup.provision(settings, fake.request)
     token = fake.token
-    result = setup.provision(config(), fake.request)
-    assert fake.token == token
-    assert result["flight_token"] == "reused"
+    assert len(token) >= 32
+    assert first["flight_token"] == "created"
+    assert fake.credential["authenticationPlan"]["token"] == token
+    assert fake.tool["credentialId"] == "credential-id"
+    assert token not in json.dumps(first)
+
+    repeated = setup.provision(settings, fake.request)
+    assert repeated["flight_token"] == "reused"
+    assert fake.token == fake.credential["authenticationPlan"]["token"] == token
+    assert fake.tool["credentialId"] == "credential-id"
+    assert token not in json.dumps(repeated)
     assert sum(url == setup.RAILWAY_API for url, _ in fake.writes) == 1
-    assert len([url for url, _ in fake.writes if url.endswith("/credential")]) == 1
-    assert len([url for url, _ in fake.writes if url.endswith("/tool")]) == 1
+    assert [(url, method) for url, method in fake.writes if url != setup.RAILWAY_API] == [
+        (setup.VAPI_API + "/credential", "POST"),
+        (setup.VAPI_API + "/tool", "POST"),
+        (setup.VAPI_API + "/credential/credential-id", "PATCH"),
+        (setup.VAPI_API + "/tool/tool-id", "PATCH"),
+    ]
 
 
 def test_existing_tool_conflict_stops_before_writes():
