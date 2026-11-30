@@ -1,3 +1,5 @@
+![Royal blue microphone icon with sound-wave arcs and a gold map pin inside its capsule](docs/images/banner.png)
+
 # Westbound cloud service
 
 Prepared for automatic Railway deployment from this repository. The vendored
