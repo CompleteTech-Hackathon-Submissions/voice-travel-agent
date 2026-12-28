@@ -1,12 +1,39 @@
-![Royal blue microphone icon with sound-wave arcs and a gold map pin inside its capsule](docs/images/banner.png)
+<!-- showcase:banner:start -->
+<p align="center">
+  <img src="docs/images/banner.png" alt="voice-travel-agent by CompleteTech LLC" width="100%">
+</p>
+<!-- showcase:banner:end -->
+
+<!-- showcase:nav:start -->
+**CompleteTech Hackathon Submissions** · [All repositories](https://github.com/CompleteTech-Hackathon-Submissions) · [Contributing](https://github.com/CompleteTech-LLC/.github/blob/main/CONTRIBUTING.md) · [Security](https://github.com/CompleteTech-LLC/.github/blob/main/SECURITY.md)
+<!-- showcase:nav:end -->
+
+<div align="center">
 
 # Westbound cloud service
+
+<!-- showcase:badges:start -->
+![Language Python](https://img.shields.io/badge/language-Python-1E3A8A)
+![Type API service](https://img.shields.io/badge/type-API%20service-005ADD)
+![License MIT](https://img.shields.io/badge/license-MIT-64748B)
+<!-- showcase:badges:end -->
+
+<!-- showcase:tagline:start -->
+<!-- showcase:tagline:generated sha256=00bc1ab3ddc206935414ee3175fe828ff2dca4d27a145b790c330c6b2dd3f35d -->
+**Serve a token-protected flight search API for a Vapi voice assistant, packaged for Railway.**
+<!-- showcase:tagline:end -->
+
+</div>
+
+---
+
+## About
 
 Prepared for automatic Railway deployment from this repository. The vendored
 Skyscanner client matches revision `cb0946b2f6107128ee7968ec4525e4f167dd4945`
 found on Lighthouse. The Lighthouse checkout is unchanged.
 
-## Verification status
+### Verification status
 
 - API tests cover authentication, invalid dates and passenger counts, provider
   errors, and cleanup after timeouts.
@@ -15,7 +42,7 @@ found on Lighthouse. The Lighthouse checkout is unchanged.
 - The client is unofficial. Deploying a healthy service does not establish that
   the upstream flight provider accepts requests from that host.
 
-## Railway deployment
+## Install
 
 1. Connect Railway and choose the intended workspace. Create a dedicated service
    for this project; do not replace an existing service.
@@ -32,7 +59,7 @@ found on Lighthouse. The Lighthouse checkout is unchanged.
    provider still returns 403, keep this service unadvertised and replace the
    provider integration with an authorized flight-data API.
 
-## Programmatic authentication setup
+### Programmatic authentication setup
 
 Run the GitHub Actions workflow **Configure flight API authentication**, or run
 `python3 setup_flight_auth.py` in an environment with platform access. No Python
@@ -68,7 +95,7 @@ concurrent searches per instance. Each search is isolated in a child process
 and terminated after 50 seconds. Upstream requests use a 12-second network
 timeout where supported. Startup and health checks do not contact Skyscanner.
 
-## Vapi setup
+## Usage
 
 Create an API Request tool named `searchFlights`:
 
@@ -96,7 +123,7 @@ Attach the tool to an assistant with this behavior:
 Assign the published assistant to a free inbound Vapi number. Use the existing
 Telnyx number only if a Vapi number is unavailable or outbound calling is added.
 
-## Local checks
+## Development
 
 ```sh
 python3 -m venv .venv
@@ -109,3 +136,25 @@ The health endpoint is unauthenticated; search endpoints reject requests if
 the bearer secret is missing, short, or incorrect. Request access logs are
 disabled to avoid writing airport-query parameters to access logs. No provider
 tokens or API secrets are embedded in the container image.
+
+## License
+
+MIT. See [LICENSE](LICENSE). The vendored client in `vendor/skyscanner` keeps its own GPL-3.0 license, described in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+<!-- showcase:credit:start -->
+<!-- generated-by: github-showcase-skill v=1.0.0 std=ct-std-v1 -->
+<p align="center"><sub>README styled with <a href="https://github.com/CompleteTech-Skills/github-showcase-skill">github-showcase-skill</a> by CompleteTech LLC · <a href="https://github.com/CompleteTech-Skills/github-showcase-skill#quick-start">Get the skill</a></sub></p>
+<!-- showcase:credit:end -->
+
+<!-- showcase:footer:start -->
+<p align="center">
+  <a href="https://www.complete.tech">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/CompleteTech-Skills/github-showcase-skill/main/assets/brand/logo-dark.png">
+      <img src="https://raw.githubusercontent.com/CompleteTech-Skills/github-showcase-skill/main/assets/brand/logo.png" alt="CompleteTech LLC" width="200">
+    </picture>
+  </a>
+  <br>
+  Built by <a href="https://www.complete.tech">CompleteTech LLC</a> · Innovation at Every Integration
+</p>
+<!-- showcase:footer:end -->
